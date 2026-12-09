@@ -8,12 +8,14 @@
   <style>
     :root {
       --red-tray: #d92626;
-      --red-tray-dark: #991b1b;
-      --red-tray-light: #ef4444;
+      --red-tray-dark: #881313;
+      --red-tray-light: #f04444;
       --blue-tray: #1d63dc;
-      --blue-tray-dark: #1e3a8a;
+      --blue-tray-dark: #152e75;
       --blue-tray-light: #3b82f6;
-      --bg-page: #f1f5f9;
+      --wood-base: #8c5832;
+      --wood-dark: #5c361b;
+      --wood-light: #a66c41;
     }
 
     * {
@@ -26,7 +28,6 @@
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #ffffff 0%, #e2e8f0 100%);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -34,33 +35,59 @@
       justify-content: center;
       padding: 12px;
       color: #1e293b;
+      overflow-x: hidden;
+      /* Textura realista de mesa de madeira com luz central */
+      background-color: var(--wood-base);
+      background-image:
+        radial-gradient(ellipse at 50% 42%, rgba(255, 236, 209, 0.28) 0%, rgba(28, 14, 5, 0.58) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(62, 34, 15, 0.14) 0px,
+          rgba(62, 34, 15, 0.14) 2px,
+          transparent 2px,
+          transparent 14px,
+          rgba(255, 214, 170, 0.06) 14px,
+          rgba(255, 214, 170, 0.06) 28px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(45, 22, 8, 0.08) 0px,
+          rgba(45, 22, 8, 0.08) 1px,
+          transparent 1px,
+          transparent 48px
+        ),
+        linear-gradient(180deg, var(--wood-light) 0%, var(--wood-base) 55%, var(--wood-dark) 100%);
     }
 
-    /* ================= LOBBY (TELA INICIAL) ================= */
+    /* ================= LOBBY (TELA INICIAL SOBRE A MESA) ================= */
     #lobby-screen {
-      background: #ffffff;
+      background: #fffdf9;
       width: 100%;
-      max-width: 420px;
+      max-width: 410px;
       border-radius: 28px;
-      padding: 32px 24px;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+      padding: 30px 24px;
+      box-shadow:
+        0 10px 0 #d6cfc2,
+        0 26px 45px rgba(20, 10, 2, 0.55);
       text-align: center;
-      border: 4px solid #e2e8f0;
+      border: 4px solid #f3ede2;
     }
 
     .logo-badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       background: linear-gradient(135deg, var(--red-tray), var(--blue-tray));
       color: #fff;
       font-weight: 900;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       letter-spacing: 1px;
-      padding: 10px 24px;
+      padding: 11px 24px;
       border-radius: 999px;
       margin-bottom: 24px;
-      box-shadow: 0 6px 15px rgba(29, 99, 220, 0.25);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
     }
 
     .lobby-section {
@@ -72,19 +99,24 @@
     .btn {
       border: none;
       border-radius: 16px;
-      padding: 16px 20px;
-      font-size: 1.1rem;
+      padding: 15px 20px;
+      font-size: 1.08rem;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .btn:active {
-      transform: scale(0.97);
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
     }
 
     .btn-create {
@@ -93,20 +125,30 @@
       box-shadow: 0 6px 0 var(--red-tray-dark);
     }
 
+    .btn-create:active:not(:disabled) {
+      box-shadow: 0 3px 0 var(--red-tray-dark);
+    }
+
     .btn-join {
       background: linear-gradient(180deg, var(--blue-tray-light), var(--blue-tray));
       color: #fff;
       box-shadow: 0 6px 0 var(--blue-tray-dark);
+      min-width: 110px;
+    }
+
+    .btn-join:active:not(:disabled) {
+      box-shadow: 0 3px 0 var(--blue-tray-dark);
     }
 
     .divider {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: 20px 0;
+      margin: 16px 0;
       color: #94a3b8;
-      font-weight: 700;
-      font-size: 0.85rem;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
     }
 
     .divider::before,
@@ -120,13 +162,15 @@
     .join-row {
       display: flex;
       gap: 10px;
+      width: 100%;
     }
 
     #room-input {
       flex: 1;
+      min-width: 0;
       border: 3px solid #cbd5e1;
       border-radius: 16px;
-      padding: 14px;
+      padding: 13px 10px;
       font-size: 1.3rem;
       font-weight: 900;
       text-align: center;
@@ -134,26 +178,28 @@
       letter-spacing: 4px;
       outline: none;
       color: #0f172a;
-      transition: border-color 0.2s;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
     }
 
     #room-input:focus {
       border-color: var(--blue-tray);
+      background: #ffffff;
     }
 
     #status-msg {
       margin-top: 16px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      color: #64748b;
+      color: #b45309;
       min-height: 22px;
     }
 
-    /* ================= TELA DO TABULEIRO ================= */
+    /* ================= TELA DO TABULEIRO NA MESA ================= */
     #game-screen {
       display: none;
       width: 100%;
-      max-width: 680px;
+      max-width: 640px;
       flex-direction: column;
       align-items: center;
       gap: 10px;
@@ -164,10 +210,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #ffffff;
+      background: rgba(255, 253, 249, 0.96);
       padding: 8px 14px;
       border-radius: 18px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 6px 18px rgba(20, 10, 2, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.8);
       gap: 8px;
     }
 
@@ -178,20 +225,24 @@
       font-weight: 800;
       font-size: 0.95rem;
       background: #f1f5f9;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 12px;
       cursor: pointer;
+      color: #0f172a;
     }
 
     .status-dot {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+      transition: background 0.3s, box-shadow 0.3s;
     }
 
     .status-dot.connected {
       background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
     }
 
     .btn-restart {
@@ -206,34 +257,49 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.15s;
+      box-shadow: 0 3px 0 #334155;
+      transition: transform 0.12s;
     }
 
     .btn-restart:active {
-      transform: scale(0.95);
+      transform: translateY(2px);
     }
 
-    /* TABULEIRO ESTILO PLÁSTICO */
+    /* TABULEIRO DE PLÁSTICO APOIADO NA MESA */
+    .board-stage {
+      width: 100%;
+      perspective: 1400px;
+      padding-bottom: 12px;
+    }
+
     .board-tray {
       width: 100%;
       border-radius: 26px;
-      padding: 14px 14px 18px;
+      padding: 14px 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       position: relative;
+      transform: rotateX(6deg);
+      transform-origin: bottom center;
       transition: background 0.3s;
     }
 
     .board-tray.red {
-      background: linear-gradient(180deg, var(--red-tray-light) 0%, var(--red-tray) 100%);
-      box-shadow: 0 12px 0 var(--red-tray-dark), 0 20px 30px rgba(153, 27, 27, 0.3);
+      background: linear-gradient(180deg, var(--red-tray-light) 0%, var(--red-tray) 85%, #b91c1c 100%);
+      box-shadow:
+        0 14px 0 var(--red-tray-dark),
+        0 28px 38px rgba(15, 7, 1, 0.65),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
       border: 3px solid #fca5a5;
     }
 
     .board-tray.blue {
-      background: linear-gradient(180deg, var(--blue-tray-light) 0%, var(--blue-tray) 100%);
-      box-shadow: 0 12px 0 var(--blue-tray-dark), 0 20px 30px rgba(30, 58, 138, 0.3);
+      background: linear-gradient(180deg, var(--blue-tray-light) 0%, var(--blue-tray) 85%, #1d4ed8 100%);
+      box-shadow:
+        0 14px 0 var(--blue-tray-dark),
+        0 28px 38px rgba(15, 7, 1, 0.65),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
       border: 3px solid #93c5fd;
     }
 
@@ -246,12 +312,15 @@
     }
 
     .card-slot {
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.32);
       border-radius: 14px;
       padding: 4px;
-      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.35);
+      box-shadow:
+        inset 0 4px 8px rgba(0, 0, 0, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.25);
       position: relative;
       aspect-ratio: 3 / 4;
+      cursor: pointer;
     }
 
     .char-card {
@@ -260,11 +329,10 @@
       background: #ffffff;
       border-radius: 10px;
       overflow: hidden;
-      cursor: pointer;
       position: relative;
       transform-origin: bottom center;
       transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.32);
       border: 2px solid #ffffff;
       display: flex;
       align-items: center;
@@ -279,36 +347,54 @@
       pointer-events: none;
     }
 
-    /* Dobradiça plástica na base da carta */
+    /* Dobradiça plástica na base de cada carta */
     .card-hinge {
       position: absolute;
       bottom: 2px;
-      left: 18%;
-      right: 18%;
+      left: 20%;
+      right: 20%;
       height: 5px;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       pointer-events: none;
       z-index: 3;
     }
 
-    /* Estado Eliminado (carta abaixada) */
+    /* Estado Eliminado (carta abaixada no tabuleiro) */
     .card-slot.eliminated .char-card {
-      transform: rotateX(-76deg) scaleY(0.88);
-      filter: brightness(0.45) grayscale(0.7);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      transform: rotateX(-78deg) scaleY(0.86);
+      filter: brightness(0.42) grayscale(0.75);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     }
 
-    /* BASE DO TABULEIRO COM A CARTA SECRETA */
+    /* BASE FRONTAL DO TABULEIRO COM ENCAIXES E CARTA SECRETA */
     .tray-footer {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: rgba(0, 0, 0, 0.18);
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.24);
       border-radius: 18px;
-      padding: 8px 14px;
-      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.25);
+      padding: 8px 12px;
+      box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.35),
+        0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .tray-vents {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .tray-vent {
+      width: 18px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.32);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
     }
 
     .secret-holder {
@@ -316,14 +402,16 @@
       align-items: center;
       gap: 10px;
       background: #ffffff;
-      padding: 5px 12px 5px 5px;
+      padding: 5px 14px 5px 5px;
       border-radius: 14px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+      border: 2px solid #f8fafc;
+      flex-shrink: 0;
     }
 
     .secret-thumb {
-      width: 54px;
-      height: 70px;
+      width: 52px;
+      height: 68px;
       border-radius: 9px;
       overflow: hidden;
       background: #e2e8f0;
@@ -344,7 +432,7 @@
     }
 
     .secret-tag {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.8px;
@@ -358,18 +446,16 @@
       letter-spacing: 0.5px;
     }
 
-    /* Fallback visual caso alguma imagem ainda não esteja na pasta */
     .img-fallback {
       width: 100%;
       height: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       background: linear-gradient(135deg, #cbd5e1, #94a3b8);
       color: #fff;
       font-weight: 900;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-align: center;
       padding: 4px;
     }
@@ -379,12 +465,17 @@
         gap: 7px;
       }
       .board-tray {
-        padding: 10px 10px 14px;
+        padding: 10px 10px 13px;
         border-radius: 20px;
+        transform: rotateX(3deg);
       }
       .secret-thumb {
         width: 46px;
         height: 60px;
+      }
+      .tray-vent {
+        width: 12px;
+        height: 18px;
       }
     }
   </style>
@@ -409,6 +500,7 @@
           maxlength="4"
           placeholder="CÓDIGO"
           autocomplete="off"
+          autocapitalize="characters"
         />
         <button class="btn btn-join" id="btn-join-room">
           Entrar
@@ -432,15 +524,27 @@
       </button>
     </div>
 
-    <div class="board-tray red" id="board-tray">
-      <div class="cards-grid" id="cards-grid"></div>
+    <div class="board-stage">
+      <div class="board-tray red" id="board-tray">
+        <div class="cards-grid" id="cards-grid"></div>
 
-      <div class="tray-footer">
-        <div class="secret-holder">
-          <div class="secret-thumb" id="secret-thumb"></div>
-          <div class="secret-info">
-            <span class="secret-tag">Sua Carta</span>
-            <span class="secret-name" id="secret-name">---</span>
+        <div class="tray-footer">
+          <div class="tray-vents">
+            <div class="tray-vent"></div>
+            <div class="tray-vent"></div>
+          </div>
+
+          <div class="secret-holder">
+            <div class="secret-thumb" id="secret-thumb"></div>
+            <div class="secret-info">
+              <span class="secret-tag">Sua Carta</span>
+              <span class="secret-name" id="secret-name">---</span>
+            </div>
+          </div>
+
+          <div class="tray-vents">
+            <div class="tray-vent"></div>
+            <div class="tray-vent"></div>
           </div>
         </div>
       </div>
@@ -448,36 +552,48 @@
   </div>
 
   <script>
-    // Lista exata dos 16 personagens com suas respectivas imagens .webp
     const CHARACTERS = [
-      { id: "alice",  name: "ALICE",  img: "alice.webp" },
-      { id: "bob",    name: "BOB",    img: "bob.webp" },
-      { id: "charlie",name: "CHARLIE",img: "charlie.webp" },
-      { id: "daisy",  name: "DAISY",  img: "daisy.webp" },
-      { id: "ethan",  name: "ETHAN",  img: "ethan.webp" },
-      { id: "fiona",  name: "FIONA",  img: "fiona.webp" },
-      { id: "george", name: "GEORGE", img: "george.webp" },
-      { id: "hannah", name: "HANNAH", img: "hannah.webp" },
-      { id: "ian",    name: "IAN",    img: "ian.webp" },
-      { id: "julia",  name: "JULIA",  img: "julia.webp" },
-      { id: "kevin",  name: "KEVIN",  img: "kevin.webp" },
-      { id: "lily",   name: "LILY",   img: "lily.webp" },
-      { id: "marcus", name: "MARCUS", img: "marcus.webp" },
-      { id: "nina",   name: "NINA",   img: "nina.webp" },
-      { id: "oliver", name: "OLIVER", img: "oliver.webp" },
-      { id: "penny",  name: "PENNY",  img: "penny.webp" }
+      { id: "alice",   name: "ALICE",   img: "alice.webp" },
+      { id: "bob",     name: "BOB",     img: "bob.webp" },
+      { id: "charlie", name: "CHARLIE", img: "charlie.webp" },
+      { id: "daisy",   name: "DAISY",   img: "daisy.webp" },
+      { id: "ethan",   name: "ETHAN",   img: "ethan.webp" },
+      { id: "fiona",   name: "FIONA",   img: "fiona.webp" },
+      { id: "george",  name: "GEORGE",  img: "george.webp" },
+      { id: "hannah",  name: "HANNAH",  img: "hannah.webp" },
+      { id: "ian",     name: "IAN",     img: "ian.webp" },
+      { id: "julia",   name: "JULIA",   img: "julia.webp" },
+      { id: "kevin",   name: "KEVIN",   img: "kevin.webp" },
+      { id: "lily",    name: "LILY",    img: "lily.webp" },
+      { id: "marcus",  name: "MARCUS",  img: "marcus.webp" },
+      { id: "nina",    name: "NINA",    img: "nina.webp" },
+      { id: "oliver",  name: "OLIVER",  img: "oliver.webp" },
+      { id: "penny",   name: "PENNY",   img: "penny.webp" }
     ];
 
-    const PEER_PREFIX = "eng-guesswho-2026-";
+    const PEER_PREFIX = "guesswho-aula-";
+    const PEER_CONFIG = {
+      debug: 0,
+      config: {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" },
+          { urls: "stun:stun2.l.google.com:19302" }
+        ]
+      }
+    };
+
     let peer = null;
     let conn = null;
-    let isHost = false;
     let roomCode = "";
+    let joinTimeout = null;
 
     const lobbyScreen = document.getElementById("lobby-screen");
     const gameScreen = document.getElementById("game-screen");
     const statusMsg = document.getElementById("status-msg");
     const roomInput = document.getElementById("room-input");
+    const btnCreate = document.getElementById("btn-create-room");
+    const btnJoin = document.getElementById("btn-join-room");
     const displayRoomCode = document.getElementById("display-room-code");
     const connDot = document.getElementById("conn-dot");
     const boardTray = document.getElementById("board-tray");
@@ -485,7 +601,23 @@
     const secretThumb = document.getElementById("secret-thumb");
     const secretName = document.getElementById("secret-name");
 
-    // Gera código curto de 4 caracteres sem letras ambíguas
+    function resetPeer() {
+      if (joinTimeout) {
+        clearTimeout(joinTimeout);
+        joinTimeout = null;
+      }
+      if (conn) {
+        try { conn.close(); } catch (e) {}
+        conn = null;
+      }
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+        peer = null;
+      }
+      btnCreate.disabled = false;
+      btnJoin.disabled = false;
+    }
+
     function generateRoomCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "";
@@ -495,7 +627,6 @@
       return code;
     }
 
-    // Embaralhamento Fisher-Yates
     function shuffleArray(array) {
       const arr = [...array];
       for (let i = arr.length - 1; i > 0; i--) {
@@ -505,7 +636,6 @@
       return arr;
     }
 
-    // Cria elemento de imagem com fallback automático se o arquivo ainda não existir
     function createImgElement(charObj) {
       const img = document.createElement("img");
       img.src = charObj.img;
@@ -519,7 +649,6 @@
       return img;
     }
 
-    // Monta o tabuleiro embaralhado e sorteia a carta secreta
     function setupBoard(forcedSecretId = null) {
       const shuffled = shuffleArray(CHARACTERS);
       cardsGrid.innerHTML = "";
@@ -538,7 +667,6 @@
         slot.appendChild(card);
         slot.appendChild(hinge);
 
-        // Clique para abaixar ou levantar a carta
         slot.addEventListener("click", () => {
           slot.classList.toggle("eliminated");
         });
@@ -546,11 +674,10 @@
         cardsGrid.appendChild(slot);
       });
 
-      // Define a carta secreta do jogador
-      let secretChar;
-      if (forcedSecretId) {
-        secretChar = CHARACTERS.find((c) => c.id === forcedSecretId);
-      }
+      let secretChar = forcedSecretId
+        ? CHARACTERS.find((c) => c.id === forcedSecretId)
+        : null;
+
       if (!secretChar) {
         secretChar = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
       }
@@ -560,116 +687,154 @@
       secretName.textContent = secretChar.name;
     }
 
-    function enterGameScreen(colorClass) {
+    function enterGameScreen(colorClass, forcedSecretId = null) {
       lobbyScreen.style.display = "none";
       gameScreen.style.display = "flex";
       boardTray.className = `board-tray ${colorClass}`;
       displayRoomCode.textContent = roomCode;
-      setupBoard();
+      setupBoard(forcedSecretId);
     }
 
     function setConnectedState(connected) {
-      if (connected) {
-        connDot.classList.add("connected");
-      } else {
-        connDot.classList.remove("connected");
-      }
+      connDot.classList.toggle("connected", Boolean(connected));
     }
 
-    function handleConnection(connection) {
+    function attachHostConnection(connection) {
       conn = connection;
 
-      conn.on("open", () => {
+      const onReady = () => {
         setConnectedState(true);
-      });
+        const pair = shuffleArray(CHARACTERS);
+        setupBoard(pair[0].id);
+        conn.send({
+          type: "WELCOME",
+          guestSecretId: pair[1].id
+        });
+      };
+
+      if (conn.open) {
+        onReady();
+      } else {
+        conn.on("open", onReady);
+      }
 
       conn.on("data", (data) => {
         if (data && data.type === "RESTART") {
-          setupBoard(data.guestSecretId || null);
+          setupBoard(data.targetSecretId || null);
         }
       });
 
-      conn.on("close", () => {
-        setConnectedState(false);
-      });
+      conn.on("close", () => setConnectedState(false));
+      conn.on("error", () => setConnectedState(false));
     }
 
-    // CRIAR SALA (Jogador 1 - Tabuleiro Vermelho)
-    document.getElementById("btn-create-room").addEventListener("click", () => {
-      isHost = true;
+    // CRIAR SALA (Tabuleiro Vermelho)
+    btnCreate.addEventListener("click", () => {
+      resetPeer();
+      btnCreate.disabled = true;
+      btnJoin.disabled = true;
       roomCode = generateRoomCode();
       statusMsg.textContent = "Criando sala...";
 
-      peer = new Peer(PEER_PREFIX + roomCode);
+      peer = new Peer(PEER_PREFIX + roomCode, PEER_CONFIG);
 
       peer.on("open", () => {
         statusMsg.textContent = "";
         enterGameScreen("red");
       });
 
-      peer.on("connection", (connection) => {
-        handleConnection(connection);
+      peer.on("connection", (incomingConn) => {
+        attachHostConnection(incomingConn);
       });
 
       peer.on("error", (err) => {
         if (err.type === "unavailable-id") {
-          // Se o código já estiver em uso, tenta outro automaticamente
-          peer.destroy();
-          document.getElementById("btn-create-room").click();
+          resetPeer();
+          btnCreate.click();
         } else {
-          statusMsg.textContent = "Erro ao criar sala. Tente novamente.";
+          resetPeer();
+          statusMsg.textContent = "Erro de conexão. Tente novamente.";
         }
       });
     });
 
-    // ENTRAR NA SALA (Jogador 2 - Tabuleiro Azul)
-    document.getElementById("btn-join-room").addEventListener("click", () => {
+    // ENTRAR NA SALA (Tabuleiro Azul)
+    btnJoin.addEventListener("click", () => {
       const code = roomInput.value.trim().toUpperCase();
       if (code.length < 4) {
         statusMsg.textContent = "Digite o código de 4 caracteres.";
         return;
       }
 
-      isHost = false;
+      resetPeer();
+      btnCreate.disabled = true;
+      btnJoin.disabled = true;
       roomCode = code;
-      statusMsg.textContent = "Conectando...";
+      statusMsg.textContent = "Conectando à sala " + roomCode + "...";
 
-      peer = new Peer();
+      peer = new Peer(PEER_CONFIG);
 
       peer.on("open", () => {
-        const connection = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+        const outgoingConn = peer.connect(PEER_PREFIX + roomCode);
+        conn = outgoingConn;
+        let entered = false;
 
-        connection.on("open", () => {
-          statusMsg.textContent = "";
-          handleConnection(connection);
-          setConnectedState(true);
-          enterGameScreen("blue");
-        });
-
-        connection.on("error", () => {
-          statusMsg.textContent = "Não foi possível entrar na sala.";
-        });
-
-        setTimeout(() => {
-          if (!conn || !conn.open) {
-            statusMsg.textContent = "Sala não encontrada. Verifique o código.";
+        const finishJoin = (secretId = null) => {
+          if (entered) return;
+          entered = true;
+          if (joinTimeout) {
+            clearTimeout(joinTimeout);
+            joinTimeout = null;
           }
-        }, 6000);
+          statusMsg.textContent = "";
+          setConnectedState(true);
+          enterGameScreen("blue", secretId);
+        };
+
+        outgoingConn.on("open", () => {
+          finishJoin(null);
+        });
+
+        outgoingConn.on("data", (data) => {
+          if (!data) return;
+          if (data.type === "WELCOME") {
+            finishJoin(data.guestSecretId || null);
+          } else if (data.type === "RESTART") {
+            setupBoard(data.targetSecretId || null);
+          }
+        });
+
+        outgoingConn.on("close", () => setConnectedState(false));
+        outgoingConn.on("error", () => {
+          resetPeer();
+          statusMsg.textContent = "Falha ao conectar. Verifique o código.";
+        });
+
+        joinTimeout = setTimeout(() => {
+          if (!entered) {
+            resetPeer();
+            statusMsg.textContent = "Sala não encontrada ou rede bloqueada.";
+          }
+        }, 8000);
       });
 
-      peer.on("error", () => {
-        statusMsg.textContent = "Sala não encontrada.";
+      peer.on("error", (err) => {
+        resetPeer();
+        if (err.type === "peer-unavailable") {
+          statusMsg.textContent = "Sala " + roomCode + " não existe.";
+        } else {
+          statusMsg.textContent = "Erro ao entrar na sala. Tente novamente.";
+        }
       });
     });
 
-    // Enter no teclado também aciona "Entrar"
     roomInput.addEventListener("keyup", (e) => {
       if (e.key === "Enter") {
-        document.getElementById("btn-join-room").click();
+        btnJoin.click();
       }
     });
 
-    // REINICIAR PARTIDA (Embaralha ambos os tabuleiros e sorteia novas cartas)
+    // REINICIAR PARTIDA
     document.getElementById("btn-restart").addEventListener("click", () => {
       const shuffledPair = shuffleArray(CHARACTERS);
       const myNewSecret = shuffledPair[0];
@@ -680,12 +845,12 @@
       if (conn && conn.open) {
         conn.send({
           type: "RESTART",
-          guestSecretId: otherNewSecret.id
+          targetSecretId: otherNewSecret.id
         });
       }
     });
 
-    // Copiar código da sala ao tocar no badge
+    // COPIAR CÓDIGO DA SALA
     document.getElementById("copy-code-btn").addEventListener("click", () => {
       if (navigator.clipboard && roomCode) {
         navigator.clipboard.writeText(roomCode);
