@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Guess Who? - Cara a Cara</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --red-tray: #d92626;
+      --red-tray-dark: #991b1b;
+      --red-tray-light: #ef4444;
+      --blue-tray: #1d63dc;
+      --blue-tray-dark: #1e3a8a;
+      --blue-tray-light: #3b82f6;
+      --bg-page: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #ffffff 0%, #e2e8f0 100%);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      color: #1e293b;
+    }
+
+    /* ================= LOBBY (TELA INICIAL) ================= */
+    #lobby-screen {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 28px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+      text-align: center;
+      border: 4px solid #e2e8f0;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--red-tray), var(--blue-tray));
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 15px rgba(29, 99, 220, 0.25);
+    }
+
+    .lobby-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-create {
+      background: linear-gradient(180deg, var(--red-tray-light), var(--red-tray));
+      color: #fff;
+      box-shadow: 0 6px 0 var(--red-tray-dark);
+    }
+
+    .btn-join {
+      background: linear-gradient(180deg, var(--blue-tray-light), var(--blue-tray));
+      color: #fff;
+      box-shadow: 0 6px 0 var(--blue-tray-dark);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: #e2e8f0;
+    }
+
+    .join-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    #room-input {
+      flex: 1;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      outline: none;
+      color: #0f172a;
+      transition: border-color 0.2s;
+    }
+
+    #room-input:focus {
+      border-color: var(--blue-tray);
+    }
+
+    #status-msg {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #64748b;
+      min-height: 22px;
+    }
+
+    /* ================= TELA DO TABULEIRO ================= */
+    #game-screen {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      padding: 8px 14px;
+      border-radius: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      gap: 8px;
+    }
+
+    .room-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    .status-dot.connected {
+      background: #10b981;
+    }
+
+    .btn-restart {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s;
+    }
+
+    .btn-restart:active {
+      transform: scale(0.95);
+    }
+
+    /* TABULEIRO ESTILO PLÁSTICO */
+    .board-tray {
+      width: 100%;
+      border-radius: 26px;
+      padding: 14px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      transition: background 0.3s;
+    }
+
+    .board-tray.red {
+      background: linear-gradient(180deg, var(--red-tray-light) 0%, var(--red-tray) 100%);
+      box-shadow: 0 12px 0 var(--red-tray-dark), 0 20px 30px rgba(153, 27, 27, 0.3);
+      border: 3px solid #fca5a5;
+    }
+
+    .board-tray.blue {
+      background: linear-gradient(180deg, var(--blue-tray-light) 0%, var(--blue-tray) 100%);
+      box-shadow: 0 12px 0 var(--blue-tray-dark), 0 20px 30px rgba(30, 58, 138, 0.3);
+      border: 3px solid #93c5fd;
+    }
+
+    /* GRADE 4x4 DAS CARTAS */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      perspective: 1100px;
+    }
+
+    .card-slot {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      padding: 4px;
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.35);
+      position: relative;
+      aspect-ratio: 3 / 4;
+    }
+
+    .char-card {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transform-origin: bottom center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .char-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Dobradiça plástica na base da carta */
+    .card-hinge {
+      position: absolute;
+      bottom: 2px;
+      left: 18%;
+      right: 18%;
+      height: 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Estado Eliminado (carta abaixada) */
+    .card-slot.eliminated .char-card {
+      transform: rotateX(-76deg) scaleY(0.88);
+      filter: brightness(0.45) grayscale(0.7);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    /* BASE DO TABULEIRO COM A CARTA SECRETA */
+    .tray-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 18px;
+      padding: 8px 14px;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .secret-holder {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      padding: 5px 12px 5px 5px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .secret-thumb {
+      width: 54px;
+      height: 70px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .secret-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .secret-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .secret-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+    }
+
+    .secret-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+    }
+
+    /* Fallback visual caso alguma imagem ainda não esteja na pasta */
+    .img-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid {
+        gap: 7px;
+      }
+      .board-tray {
+        padding: 10px 10px 14px;
+        border-radius: 20px;
+      }
+      .secret-thumb {
+        width: 46px;
+        height: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA INICIAL: CRIAR OU ENTRAR NA SALA -->
+  <div id="lobby-screen">
+    <div class="logo-badge">🎭 GUESS WHO?</div>
+
+    <div class="lobby-section">
+      <button class="btn btn-create" id="btn-create-room">
+        ➕ Criar Sala
+      </button>
+
+      <div class="divider">OU</div>
+
+      <div class="join-row">
+        <input
+          type="text"
+          id="room-input"
+          maxlength="4"
+          placeholder="CÓDIGO"
+          autocomplete="off"
+        />
+        <button class="btn btn-join" id="btn-join-room">
+          Entrar
+        </button>
+      </div>
+    </div>
+
+    <div id="status-msg"></div>
+  </div>
+
+  <!-- TELA DO JOGO: TABULEIRO -->
+  <div id="game-screen">
+    <div class="top-bar">
+      <div class="room-pill" id="copy-code-btn" title="Toque para copiar o código">
+        <span class="status-dot" id="conn-dot"></span>
+        <span>SALA: <strong id="display-room-code">----</strong></span>
+      </div>
+
+      <button class="btn-restart" id="btn-restart">
+        🔄 Reiniciar
+      </button>
+    </div>
+
+    <div class="board-tray red" id="board-tray">
+      <div class="cards-grid" id="cards-grid"></div>
+
+      <div class="tray-footer">
+        <div class="secret-holder">
+          <div class="secret-thumb" id="secret-thumb"></div>
+          <div class="secret-info">
+            <span class="secret-tag">Sua Carta</span>
+            <span class="secret-name" id="secret-name">---</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Lista exata dos 16 personagens com suas respectivas imagens .webp
+    const CHARACTERS = [
+      { id: "alice",  name: "ALICE",  img: "alice.webp" },
+      { id: "bob",    name: "BOB",    img: "bob.webp" },
+      { id: "charlie",name: "CHARLIE",img: "charlie.webp" },
+      { id: "daisy",  name: "DAISY",  img: "daisy.webp" },
+      { id: "ethan",  name: "ETHAN",  img: "ethan.webp" },
+      { id: "fiona",  name: "FIONA",  img: "fiona.webp" },
+      { id: "george", name: "GEORGE", img: "george.webp" },
+      { id: "hannah", name: "HANNAH", img: "hannah.webp" },
+      { id: "ian",    name: "IAN",    img: "ian.webp" },
+      { id: "julia",  name: "JULIA",  img: "julia.webp" },
+      { id: "kevin",  name: "KEVIN",  img: "kevin.webp" },
+      { id: "lily",   name: "LILY",   img: "lily.webp" },
+      { id: "marcus", name: "MARCUS", img: "marcus.webp" },
+      { id: "nina",   name: "NINA",   img: "nina.webp" },
+      { id: "oliver", name: "OLIVER", img: "oliver.webp" },
+      { id: "penny",  name: "PENNY",  img: "penny.webp" }
+    ];
+
+    const PEER_PREFIX = "eng-guesswho-2026-";
+    let peer = null;
+    let conn = null;
+    let isHost = false;
+    let roomCode = "";
+
+    const lobbyScreen = document.getElementById("lobby-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const statusMsg = document.getElementById("status-msg");
+    const roomInput = document.getElementById("room-input");
+    const displayRoomCode = document.getElementById("display-room-code");
+    const connDot = document.getElementById("conn-dot");
+    const boardTray = document.getElementById("board-tray");
+    const cardsGrid = document.getElementById("cards-grid");
+    const secretThumb = document.getElementById("secret-thumb");
+    const secretName = document.getElementById("secret-name");
+
+    // Gera código curto de 4 caracteres sem letras ambíguas
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    // Embaralhamento Fisher-Yates
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Cria elemento de imagem com fallback automático se o arquivo ainda não existir
+    function createImgElement(charObj) {
+      const img = document.createElement("img");
+      img.src = charObj.img;
+      img.alt = charObj.name;
+      img.onerror = () => {
+        const fallback = document.createElement("div");
+        fallback.className = "img-fallback";
+        fallback.textContent = charObj.name;
+        img.replaceWith(fallback);
+      };
+      return img;
+    }
+
+    // Monta o tabuleiro embaralhado e sorteia a carta secreta
+    function setupBoard(forcedSecretId = null) {
+      const shuffled = shuffleArray(CHARACTERS);
+      cardsGrid.innerHTML = "";
+
+      shuffled.forEach((char) => {
+        const slot = document.createElement("div");
+        slot.className = "card-slot";
+
+        const card = document.createElement("div");
+        card.className = "char-card";
+        card.appendChild(createImgElement(char));
+
+        const hinge = document.createElement("div");
+        hinge.className = "card-hinge";
+
+        slot.appendChild(card);
+        slot.appendChild(hinge);
+
+        // Clique para abaixar ou levantar a carta
+        slot.addEventListener("click", () => {
+          slot.classList.toggle("eliminated");
+        });
+
+        cardsGrid.appendChild(slot);
+      });
+
+      // Define a carta secreta do jogador
+      let secretChar;
+      if (forcedSecretId) {
+        secretChar = CHARACTERS.find((c) => c.id === forcedSecretId);
+      }
+      if (!secretChar) {
+        secretChar = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+      }
+
+      secretThumb.innerHTML = "";
+      secretThumb.appendChild(createImgElement(secretChar));
+      secretName.textContent = secretChar.name;
+    }
+
+    function enterGameScreen(colorClass) {
+      lobbyScreen.style.display = "none";
+      gameScreen.style.display = "flex";
+      boardTray.className = `board-tray ${colorClass}`;
+      displayRoomCode.textContent = roomCode;
+      setupBoard();
+    }
+
+    function setConnectedState(connected) {
+      if (connected) {
+        connDot.classList.add("connected");
+      } else {
+        connDot.classList.remove("connected");
+      }
+    }
+
+    function handleConnection(connection) {
+      conn = connection;
+
+      conn.on("open", () => {
+        setConnectedState(true);
+      });
+
+      conn.on("data", (data) => {
+        if (data && data.type === "RESTART") {
+          setupBoard(data.guestSecretId || null);
+        }
+      });
+
+      conn.on("close", () => {
+        setConnectedState(false);
+      });
+    }
+
+    // CRIAR SALA (Jogador 1 - Tabuleiro Vermelho)
+    document.getElementById("btn-create-room").addEventListener("click", () => {
+      isHost = true;
+      roomCode = generateRoomCode();
+      statusMsg.textContent = "Criando sala...";
+
+      peer = new Peer(PEER_PREFIX + roomCode);
+
+      peer.on("open", () => {
+        statusMsg.textContent = "";
+        enterGameScreen("red");
+      });
+
+      peer.on("connection", (connection) => {
+        handleConnection(connection);
+      });
+
+      peer.on("error", (err) => {
+        if (err.type === "unavailable-id") {
+          // Se o código já estiver em uso, tenta outro automaticamente
+          peer.destroy();
+          document.getElementById("btn-create-room").click();
+        } else {
+          statusMsg.textContent = "Erro ao criar sala. Tente novamente.";
+        }
+      });
+    });
+
+    // ENTRAR NA SALA (Jogador 2 - Tabuleiro Azul)
+    document.getElementById("btn-join-room").addEventListener("click", () => {
+      const code = roomInput.value.trim().toUpperCase();
+      if (code.length < 4) {
+        statusMsg.textContent = "Digite o código de 4 caracteres.";
+        return;
+      }
+
+      isHost = false;
+      roomCode = code;
+      statusMsg.textContent = "Conectando...";
+
+      peer = new Peer();
+
+      peer.on("open", () => {
+        const connection = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+
+        connection.on("open", () => {
+          statusMsg.textContent = "";
+          handleConnection(connection);
+          setConnectedState(true);
+          enterGameScreen("blue");
+        });
+
+        connection.on("error", () => {
+          statusMsg.textContent = "Não foi possível entrar na sala.";
+        });
+
+        setTimeout(() => {
+          if (!conn || !conn.open) {
+            statusMsg.textContent = "Sala não encontrada. Verifique o código.";
+          }
+        }, 6000);
+      });
+
+      peer.on("error", () => {
+        statusMsg.textContent = "Sala não encontrada.";
+      });
+    });
+
+    // Enter no teclado também aciona "Entrar"
+    roomInput.addEventListener("keyup", (e) => {
+      if (e.key === "Enter") {
+        document.getElementById("btn-join-room").click();
+      }
+    });
+
+    // REINICIAR PARTIDA (Embaralha ambos os tabuleiros e sorteia novas cartas)
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      const shuffledPair = shuffleArray(CHARACTERS);
+      const myNewSecret = shuffledPair[0];
+      const otherNewSecret = shuffledPair[1];
+
+      setupBoard(myNewSecret.id);
+
+      if (conn && conn.open) {
+        conn.send({
+          type: "RESTART",
+          guestSecretId: otherNewSecret.id
+        });
+      }
+    });
+
+    // Copiar código da sala ao tocar no badge
+    document.getElementById("copy-code-btn").addEventListener("click", () => {
+      if (navigator.clipboard && roomCode) {
+        navigator.clipboard.writeText(roomCode);
+        const original = displayRoomCode.textContent;
+        displayRoomCode.textContent = "COPIADO!";
+        setTimeout(() => {
+          displayRoomCode.textContent = original;
+        }, 1200);
+      }
+    });
+  </script>
+</body>
+</html>
